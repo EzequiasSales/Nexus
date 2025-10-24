@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Nexus - Avaliar {{ collaborator.get_full_name|default:collaborator.username }}{% endblock %}
+
+{% block content %}
+  <section class="space-y-6">
+    <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-8 shadow-2xl">
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Sessao de avaliacao</p>
+          <h1 class="mt-2 text-3xl font-bold text-white">{{ collaborator.get_full_name|default:collaborator.username }}</h1>
+          <p class="mt-2 text-sm text-nexus-100/70">
+            {{ collaborator.profile.role|default:"Colaborador" }} -  {{ collaborator.profile.department|default:"Departamento nao informado" }}
+          </p>
+        </div>
+        <div class="flex items-center gap-6 text-sm text-nexus-100/70">
+          <div class="text-center">
+            <p class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Score atual</p>
+            <p class="text-3xl font-bold text-nexus-200">{{ score }}</p>
+          </div>
+          <div class="text-center">
+            <p class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Skills mapeadas</p>
+            <p class="text-3xl font-bold text-nexus-200">{{ snapshot.all|length }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid gap-6 xl:grid-cols-[3fr_2fr]">
+      <div class="space-y-6">
+        <form method="post" class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+          {% csrf_token %}
+          {{ formset.management_form }}
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold text-white">Atualizar skills avaliadas</h2>
+            <p class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Compare auto vs lider</p>
+          </div>
+          <div class="mt-4 divide-y divide-nexus-500/20">
+            {% for form in formset %}
+              <div class="flex flex-col gap-3 py-4 md:flex-row md:items-start md:justify-between">
+                <div class="flex-1">
+                  <p class="text-sm font-semibold text-white">{{ form.instance.skill.name }}</p>
+                  <p class="text-[11px] text-nexus-100/60">{{ form.instance.skill.category }}</p>
+                  <p class="mt-1 text-[11px] text-nexus-100/60">
+                    Auto: <span class="font-semibold text-nexus-200">N{{ form.instance.self_rating }}</span>
+                    -  Lider: <span class="font-semibold text-nexus-200">N{{ form.instance.leader_rating }}</span>
+                  </p>
+                </div>
+                <div class="flex flex-1 flex-col gap-2 md:flex-row md:items-start md:justify-end">
+                  <div class="min-w-[180px]">
+                    <label class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Nivel lider</label>
+                    {{ form.leader_rating }}
+                  </div>
+                  <div class="md:w-64">
+                    <label class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Feedback</label>
+                    {{ form.feedback }}
+                  </div>
+                </div>
+              </div>
+            {% empty %}
+              <p class="py-6 text-sm text-nexus-100/60">Associe skills ao colaborador para iniciar o ciclo de avaliacao.</p>
+            {% endfor %}
+          </div>
+          <div class="mt-4 flex justify-end">
+            <button type="submit" name="save_evaluations" value="1" class="rounded-full bg-nexus-500 px-5 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-white hover:bg-nexus-400">
+              Salvar avaliacoes
+            </button>
+          </div>
+        </form>
+
+        {% if assignment_allowed %}
+          <form method="post" class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+            {% csrf_token %}
+            <input type="hidden" name="update_assignment" value="1">
+            <h2 class="text-lg font-semibold text-white">Direcionar filial e setores</h2>
+            <p class="text-[11px] text-nexus-100/60">Ajuste a vinculacao do colaborador quando necessario.</p>
+            <div class="mt-4 grid gap-3 md:grid-cols-2">
+              <div class="md:col-span-2">
+                <label class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Filial</label>
+                {{ assignment_form.dc }}
+              </div>
+              <div class="md:col-span-2">
+                <label class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Setores</label>
+                {{ assignment_form.sectors }}
+              </div>
+            </div>
+            <button type="submit" class="mt-4 w-full rounded-full border border-nexus-500/40 px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-nexus-100 hover:border-nexus-400">
+              Atualizar direcao
+            </button>
+          </form>
+        {% endif %}
+
+        <form method="post" class="rounded-3xl border border-dashed border-nexus-500/40 bg-nexus-500/10 p-6 text-nexus-100 shadow-inner">
+          {% csrf_token %}
+          <h2 class="text-lg font-semibold">Adicionar nova skill</h2>
+          <p class="text-[11px] text-nexus-100/70">Selecione a habilidade e informe o nivel informado pelo colaborador.</p>
+          <div class="mt-4 grid gap-4 md:grid-cols-3">
+            <div class="md:col-span-2">
+              <label class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/70">Skill</label>
+              {{ assign_form.skill }}
+            </div>
+            <div>
+              <label class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/70">Nivel atual</label>
+              {{ assign_form.level }}
+            </div>
+            <div>
+              <label class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/70">Autoavaliacao</label>
+              {{ assign_form.self_rating }}
+            </div>
+          </div>
+          <div class="mt-4 flex justify-end">
+            <button type="submit" name="assign_skill" value="1" class="rounded-full border border-nexus-500/40 px-5 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-nexus-100 hover:border-nexus-300">
+              Registrar skill
+            </button>
+          </div>
+        </form>
+
+        <form method="post" class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+          {% csrf_token %}
+          <input type="hidden" name="award_badge" value="1">
+          <h2 class="text-lg font-semibold text-white">Conceder medalha</h2>
+          <p class="text-[11px] text-nexus-100/60">Reconhecer esforcos libera motivacao instantanea.</p>
+          <div class="mt-3 space-y-3 text-sm text-nexus-100/80">
+            {{ badge_form.badge }}
+            {{ badge_form.notes }}
+          </div>
+          <button type="submit" class="mt-4 w-full rounded-full bg-nexus-500 px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-white hover:bg-nexus-400">
+            Registrar medalha
+          </button>
+        </form>
+      </div>
+
+      <aside class="space-y-4">
+        <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+          <h3 class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Referencias</h3>
+          <ul class="mt-3 space-y-2 text-sm text-nexus-100/80">
+            {% for highlight in snapshot.strengths %}
+              <li class="rounded-2xl border border-nexus-500/20 bg-slate-900/70 px-4 py-3">
+                <p class="font-semibold text-white">{{ highlight.skill.name }}</p>
+                <p class="text-[11px] text-nexus-100/60">Ultimo nivel lider: N{{ highlight.leader_rating|default:highlight.level }}</p>
+              </li>
+            {% empty %}
+              <li class="rounded-2xl border border-dashed border-nexus-500/20 bg-slate-900/50 px-4 py-4 text-xs text-nexus-100/50">
+                Sem referencias ainda. Atualize as avaliacoes para mapear especialistas.
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+          <h3 class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Gaps priorizados</h3>
+          <ul class="mt-3 space-y-2 text-sm text-nexus-100/80">
+            {% for gap in snapshot.opportunities %}
+              <li class="rounded-2xl border border-nexus-500/20 bg-slate-900/70 px-4 py-3">
+                <p class="font-semibold text-white">{{ gap.skill.name }}</p>
+                <p class="text-[11px] text-nexus-100/60">Combine treinamentos e feedbacks para evoluir rapidamente.</p>
+              </li>
+            {% empty %}
+              <li class="rounded-2xl border border-dashed border-nexus-500/20 bg-slate-900/50 px-4 py-4 text-xs text-nexus-100/50">
+                Nenhum ponto critico identificado. Continue acompanhando os ciclos.
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+{% endblock %}
+
+
+

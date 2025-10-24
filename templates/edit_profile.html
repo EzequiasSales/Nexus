@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Nexus - Customizar Avatar{% endblock %}
+
+{% block content %}
+  <section class="mx-auto max-w-4xl space-y-6">
+    <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-8 shadow-2xl">
+      <h1 class="text-3xl font-bold text-white">Customizar avatar</h1>
+      <p class="mt-2 text-sm text-nexus-100/70">
+        Ajuste bio, setores e imagem para representar sua jornada dentro do Nexus.
+      </p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-8 shadow-xl space-y-5">
+      {% csrf_token %}
+      <div class="grid gap-4 md:grid-cols-2">
+        <div>
+          <label class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Upload de avatar</label>
+          {{ form.avatar }}
+        </div>
+        <div>
+          <label class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">URL externa</label>
+          {{ form.avatar_url }}
+        </div>
+        <div>
+          <label class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Cargo</label>
+          {{ form.role }}
+        </div>
+        <div>
+          <label class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Departamento</label>
+          {{ form.department }}
+        </div>
+        <div class="md:col-span-2">
+          <label class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Bio</label>
+          {{ form.bio }}
+        </div>
+        <div class="md:col-span-2">
+          <label class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Setores</label>
+          {{ form.sectors }}
+        </div>
+      </div>
+      <button type="submit" class="rounded-full bg-nexus-500 px-5 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-white hover:bg-nexus-400">
+        Salvar avatar
+      </button>
+    </form>
+  </section>
+{% endblock %}

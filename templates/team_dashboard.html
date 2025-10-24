@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}Nexus - Painel do Lider{% endblock %}
+
+{% block content %}
+  <section class="space-y-6">
+    <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-8 shadow-2xl">
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Modo comando</p>
+          <h1 class="mt-2 text-3xl font-bold text-white">
+            Nexus do centro
+            {% if profile and profile.dc %}
+              {{ profile.dc.code }}
+            {% else %}
+              corporativo
+            {% endif %}
+          </h1>
+          <p class="mt-2 text-sm text-nexus-100/70">
+            Visualize o nivel do time, distribua medalhas e crie setores estrategicos para manter o fluxo de evolucao.
+          </p>
+        </div>
+        <div class="grid gap-3 text-sm text-nexus-100/80 md:grid-cols-3">
+          <div class="rounded-2xl border border-nexus-500/30 bg-slate-900/70 px-4 py-3 text-center">
+            <p class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Colaboradores</p>
+            <p class="mt-1 text-2xl font-bold text-white">{{ team_size }}</p>
+          </div>
+          <div class="rounded-2xl border border-nexus-500/30 bg-slate-900/70 px-4 py-3 text-center">
+            <p class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Score medio</p>
+            <p class="mt-1 text-2xl font-bold text-white">{{ average_score }}</p>
+          </div>
+          <div class="rounded-2xl border border-nexus-500/30 bg-slate-900/70 px-4 py-3 text-center">
+            <p class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Treinamentos pendentes</p>
+            <p class="mt-1 text-2xl font-bold text-white">{{ pending_trainings }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 grid gap-4 md:grid-cols-2">
+        <form method="post" class="rounded-2xl border border-nexus-500/30 bg-slate-900/70 p-5 shadow-inner shadow-nexus-900/40">
+          {% csrf_token %}
+          <input type="hidden" name="update_progress" value="1">
+          <h2 class="text-xs uppercase tracking-[0.3em] text-nexus-100/60">Boost do lider</h2>
+          {{ progress_form.progress_points }}
+          <div class="mt-2 flex items-center gap-2 text-xs text-nexus-100/70">
+            {{ progress_form.can_manage_all_dcs }} <span>Permitir avaliacoes cross-filial</span>
+          </div>
+          <button type="submit" class="mt-4 w-full rounded-full bg-nexus-500 px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-white hover:bg-nexus-400">
+            Atualizar status
+          </button>
+        </form>
+
+        <form method="post" class="rounded-2xl border border-nexus-500/30 bg-slate-900/70 p-5 shadow-inner shadow-nexus-900/40">
+          {% csrf_token %}
+          <input type="hidden" name="create_sector" value="1">
+          <h2 class="text-xs uppercase tracking-[0.3em] text-nexus-100/60">Criar novo setor</h2>
+          <div class="mt-3 space-y-3 text-sm text-nexus-100/80">
+            {{ sector_form.distribution_center }}
+            {{ sector_form.name }}
+            {{ sector_form.description }}
+          </div>
+          <button type="submit" class="mt-4 w-full rounded-full border border-nexus-500/40 px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-nexus-100 hover:border-nexus-400">
+            Registrar setor
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-[2fr_1fr]">
+      <div class="space-y-4">
+        {% for item in team_overview %}
+          <article class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+            <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+              <div>
+                <p class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Colaborador</p>
+                <h2 class="text-xl font-semibold text-white">{{ item.user.get_full_name|default:item.user.username }}</h2>
+                <p class="text-[11px] text-nexus-100/60">
+                  {{ item.profile.role|default:"Explorer" }} -  {{ item.profile.department|default:"Departamento nao informado" }}
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-4 text-sm text-nexus-100/70">
+                <div class="text-center">
+                  <p class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Score</p>
+                  <p class="text-2xl font-bold text-nexus-200">{{ item.score }}</p>
+                </div>
+                <div class="text-center">
+                  <p class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Skills</p>
+                  <p class="text-2xl font-bold text-nexus-200">{{ item.total_skills }}</p>
+                </div>
+                <a href="{% url 'evaluate_collaborator' item.user.id %}" class="rounded-full bg-nexus-500 px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-white hover:bg-nexus-400">
+                  Avaliar
+                </a>
+              </div>
+            </div>
+            <div class="mt-4 grid gap-4 md:grid-cols-2">
+              <div class="rounded-2xl border border-nexus-500/20 bg-slate-900/70 px-4 py-3 text-sm text-nexus-100/80">
+                <p class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Highlights</p>
+                <ul class="mt-2 space-y-1">
+                  {% for highlight in item.strengths|slice:":3" %}
+                    <li class="flex items-center justify-between">
+                      <span>{{ highlight.skill.name }}</span>
+                      <span class="text-xs text-nexus-200">N{{ highlight.leader_rating|default:highlight.level }}</span>
+                    </li>
+                  {% empty %}
+                    <li class="text-xs text-nexus-100/50">Sem referencias ainda.</li>
+                  {% endfor %}
+                </ul>
+              </div>
+              <div class="rounded-2xl border border-nexus-500/20 bg-slate-900/70 px-4 py-3 text-sm text-nexus-100/80">
+                <p class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Focus</p>
+                <ul class="mt-2 space-y-1">
+                  {% for gap in item.opportunities|slice:":3" %}
+                    <li class="flex items-center justify-between">
+                      <span>{{ gap.skill.name }}</span>
+                      <span class="text-xs text-nexus-100/60">Planejar treino</span>
+                    </li>
+                  {% empty %}
+                    <li class="text-xs text-nexus-100/50">Nenhum gap critico.</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </div>
+            {% if item.pending_trainings %}
+              <div class="mt-4 rounded-2xl border border-nexus-500/20 bg-nexus-500/10 px-4 py-3 text-sm text-nexus-100">
+                <p class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/70">Boosts recomendados</p>
+                <ul class="mt-2 space-y-1">
+                  {% for rec in item.pending_trainings %}
+                    <li class="flex items-center justify-between">
+                      <span class="font-semibold">{{ rec.training.title }}</span>
+                      <a href="{{ rec.training.link }}" class="text-xs text-nexus-200 hover:underline" target="_blank" rel="noopener">Abrir</a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+            {% if item.badges %}
+              <div class="mt-4 flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.2em] text-nexus-100/70">
+                {% for award in item.badges %}
+                  <span class="rounded-full border border-nexus-500/20 bg-slate-900/80 px-3 py-1">{{ award.badge.name }}</span>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </article>
+        {% empty %}
+          <div class="rounded-3xl border border-dashed border-nexus-500/30 bg-slate-900/50 px-6 py-12 text-center text-sm text-nexus-100/60">
+            Nenhum colaborador cadastrado neste centro. Atualize os perfis e distribua as primeiras avaliacoes.
+          </div>
+        {% endfor %}
+      </div>
+
+      <aside class="space-y-4">
+        <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+          <h3 class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Top 5 filial</h3>
+          <ol class="mt-3 space-y-3 text-sm text-nexus-100/80">
+            {% for entry in dc_top5 %}
+              <li class="flex items-center justify-between rounded-2xl border border-nexus-500/20 bg-slate-900/70 px-4 py-3">
+                <span>{{ entry.user.get_full_name|default:entry.user.username }}</span>
+                <span class="text-sm font-semibold text-nexus-200">{{ entry.score }}</span>
+              </li>
+            {% empty %}
+              <li class="rounded-2xl border border-dashed border-nexus-500/20 bg-slate-900/50 px-4 py-4 text-xs text-nexus-100/50">
+                Avalie o time para montar o ranking da filial.
+              </li>
+            {% endfor %}
+          </ol>
+        </div>
+
+        <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+          <h3 class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Mapa de setores</h3>
+          <ul class="mt-3 space-y-2 text-xs text-nexus-100/80">
+            {% for sector, total in heatmap %}
+              <li class="flex items-center justify-between rounded-2xl border border-nexus-500/20 bg-slate-900/70 px-4 py-2">
+                <span>{{ sector.name }}</span>
+                <span class="text-nexus-200 font-semibold">{{ total }}</span>
+              </li>
+            {% empty %}
+              <li class="rounded-2xl border border-dashed border-nexus-500/20 bg-slate-900/50 px-4 py-4 text-xs text-nexus-100/50">
+                Cadastre setores para visualizar a distribuicao do time.
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+          <h3 class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Medalhas mais usadas</h3>
+          <ul class="mt-3 space-y-2 text-xs text-nexus-100/80">
+            {% for badge, total in badge_summary %}
+              <li class="flex items-center justify-between rounded-2xl border border-nexus-500/20 bg-slate-900/70 px-4 py-2">
+                <span>{{ badge.name }}</span>
+                <span class="text-nexus-200 font-semibold">{{ total }}</span>
+              </li>
+            {% empty %}
+              <li class="rounded-2xl border border-dashed border-nexus-500/20 bg-slate-900/50 px-4 py-4 text-xs text-nexus-100/50">
+                Ainda nao existem medalhas nesta filial.
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+{% endblock %}
+
+
+
+

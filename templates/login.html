@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Nexus - Login{% endblock %}
+
+{% block content %}
+  <section class="mx-auto max-w-6xl rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-8 shadow-2xl">
+    <div class="grid gap-8 md:grid-cols-2 md:items-center">
+      <div class="relative overflow-hidden rounded-3xl border border-nexus-500/30 bg-gradient-to-br from-nexus-700 via-nexus-500 to-nexus-900 p-8 text-white shadow-xl">
+        <div id="nexus-avatar" class="relative mx-auto h-48 w-48">
+          <div class="absolute inset-0 rounded-full bg-slate-900/30 blur-2xl"></div>
+          <div class="relative h-full w-full rounded-full border-4 border-white/20 bg-slate-900/60 shadow-inner flex flex-col items-center justify-center">
+            <div class="relative mb-4 flex items-center gap-6">
+              <span class="eye block h-6 w-6 rounded-full bg-white transition-transform duration-200"></span>
+              <span class="eye block h-6 w-6 rounded-full bg-white transition-transform duration-200"></span>
+            </div>
+            <div class="mouth h-2 w-12 rounded-full bg-white/80 transition-all"></div>
+          </div>
+        </div>
+        <h1 class="mt-10 text-3xl font-bold leading-tight">Nexus significa conexao entre pessoas e dados.</h1>
+        <p class="mt-3 text-sm text-nexus-100/80">
+          Centralize avaliacoes, identifique especialistas internos e evolua a experiencia dos colaboradores com gamificacao corporativa.
+        </p>
+        <ul class="mt-6 space-y-2 text-sm text-nexus-100/80">
+          <li> Mapeamento de habilidades com niveis 1 a 5</li>
+          <li> Paineis dinanicos para lideres e colaboradores</li>
+          <li> Conquistas, medalhas e missoes personalizadas</li>
+        </ul>
+      </div>
+
+      <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/70 p-8 shadow-xl">
+        <h2 class="text-2xl font-bold text-white">Acesse o Nexus</h2>
+        <p class="mt-2 text-sm text-nexus-100/70">Informe seu usuario corporativo para entrar no universo de talentos.</p>
+        <form method="post" class="mt-6 space-y-5">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-200">
+              {{ form.non_field_errors.0 }}
+            </div>
+          {% endif %}
+          <div>
+            <label for="id_username" class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Usuario</label>
+            <input id="id_username" type="text" name="username" autofocus required
+                   value="{{ form.data.username|default:'' }}"
+                   class="mt-2 w-full rounded-xl border border-nexus-500/40 bg-slate-900/80 px-3 py-3 text-sm text-white focus:border-nexus-200 focus:outline-none focus:ring-2 focus:ring-nexus-500/40">
+            {% if form.username.errors %}
+              <p class="mt-1 text-xs text-red-300">{{ form.username.errors.0 }}</p>
+            {% endif %}
+          </div>
+          <div>
+            <label for="id_password" class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Senha</label>
+            <div class="mt-2 relative flex items-center">
+              <input id="id_password" type="password" name="password" required
+                     class="peer w-full rounded-xl border border-nexus-500/40 bg-slate-900/80 px-3 py-3 text-sm text-white focus:border-nexus-200 focus:outline-none focus:ring-2 focus:ring-nexus-500/40 pr-12">
+              <button type="button" id="togglePassword" class="absolute right-3 flex h-8 w-8 items-center justify-center rounded-full border border-nexus-500/40 text-xs text-nexus-100/70 transition hover:border-nexus-200 hover:text-white">ver</button>
+            </div>
+            {% if form.password.errors %}
+              <p class="mt-1 text-xs text-red-300">{{ form.password.errors.0 }}</p>
+            {% endif %}
+          </div>
+          <button type="submit" class="w-full rounded-full bg-nexus-500 px-5 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-white shadow-lg shadow-nexus-500/40 transition hover:bg-nexus-400">
+            Entrar no Nexus
+          </button>
+          <p class="text-xs text-nexus-100/60">
+            Esqueceu o acesso? Procure o time de operacoes para redefinir sua senha.
+          </p>
+        </form>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    (function() {
+      const avatar = document.getElementById('nexus-avatar');
+      const username = document.getElementById('id_username');
+      const password = document.getElementById('id_password');
+      const toggle = document.getElementById('togglePassword');
+      const eyes = avatar ? avatar.querySelectorAll('.eye') : [];
+      const mouth = avatar ? avatar.querySelector('.mouth') : null;
+
+      function setState(state) {
+        if (!avatar) return;
+        avatar.dataset.state = state;
+        if (state === 'typing') {
+          eyes.forEach(eye => eye.style.transform = 'translateY(-2px)');
+          if (mouth) mouth.style.width = '16px';
+        } else if (state === 'password') {
+          eyes.forEach(eye => eye.style.transform = 'translateY(4px) scaleY(0.3)');
+          if (mouth) mouth.style.width = '8px';
+        } else if (state === 'peek') {
+          eyes.forEach(eye => eye.style.transform = 'rotate(45deg)');
+          if (mouth) mouth.style.width = '10px';
+        } else {
+          eyes.forEach(eye => eye.style.transform = '');
+          if (mouth) mouth.style.width = '12px';
+        }
+      }
+
+      if (username) {
+        username.addEventListener('focus', () => setState('typing'));
+        username.addEventListener('blur', () => setState('idle'));
+        username.addEventListener('input', () => setState('typing'));
+      }
+      if (password) {
+        password.addEventListener('focus', () => setState('password'));
+        password.addEventListener('blur', () => setState('idle'));
+      }
+      if (toggle && password) {
+        toggle.addEventListener('click', () => {
+          const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+          password.setAttribute('type', type);
+          setState(type === 'text' ? 'peek' : 'password');
+        });
+      }
+      setState('idle');
+    })();
+  </script>
+{% endblock %}
+
+
+

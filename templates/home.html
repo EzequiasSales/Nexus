@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block title %}Nexus - Radar Corporativo{% endblock %}
+
+{% block content %}
+  <section class="grid gap-6 lg:grid-cols-[3fr_2fr]">
+    <div class="rounded-3xl border border-nexus-500/40 bg-slate-900/60 p-8 shadow-2xl shadow-nexus-500/20">
+      <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-[0.4em] text-nexus-200/70">Mapa de evolucao</p>
+          <h1 class="mt-2 text-4xl font-bold text-white">Bem-vindo ao Nexus</h1>
+          <p class="mt-3 text-sm text-nexus-100/70">
+            Conecte dados de performance, reconheca seus herois e desbloqueie treinamentos que aceleram o jogo corporativo.
+          </p>
+        </div>
+        <div class="rounded-3xl border border-nexus-500/40 bg-nexus-500/20 px-6 py-5 text-right text-nexus-100 shadow-inner shadow-nexus-900/40">
+          <p class="text-[11px] uppercase tracking-[0.3em] text-nexus-100/70">Players ativos</p>
+          <p class="text-3xl font-bold tracking-tight text-white">{{ participant_count }}</p>
+          <p class="text-[11px] uppercase tracking-[0.2em] text-nexus-100/60">com skills registradas</p>
+        </div>
+      </div>
+
+      <div class="mt-8 grid gap-4 md:grid-cols-4">
+        <div class="rounded-2xl border border-nexus-500/30 bg-slate-900/60 p-5">
+          <p class="text-[11px] uppercase text-nexus-100/60">Media corporativa</p>
+          <p class="mt-2 text-3xl font-semibold text-white">{{ overall_average }}</p>
+          <p class="text-xs text-nexus-100/60">Pontuacao media entre os CDs</p>
+        </div>
+        <div class="rounded-2xl border border-nexus-500/30 bg-slate-900/60 p-5">
+          <p class="text-[11px] uppercase text-nexus-100/60">Top performer</p>
+          {% if global_top %}
+            {% with destaque=global_top.0 %}
+              <p class="mt-2 text-lg font-semibold text-white">
+                {{ destaque.user.get_full_name|default:destaque.user.username }}
+              </p>
+              <p class="text-xs text-nexus-100/60">{% if destaque.dc %}{{ destaque.dc.code }}{% else %}Sem CD{% endif %}  - {{ destaque.score }} pts</p>
+            {% endwith %}
+          {% else %}
+            <p class="mt-2 text-sm text-nexus-100/50">Aguardando avaliacoes</p>
+          {% endif %}
+        </div>
+        <div class="rounded-2xl border border-nexus-500/30 bg-slate-900/60 p-5">
+          <p class="text-[11px] uppercase text-nexus-100/60">Filiais monitoradas</p>
+          <p class="mt-2 text-3xl font-semibold text-white">{{ dc_total }}</p>
+          <p class="text-xs text-nexus-100/60">Centros conectados</p>
+        </div>
+        <div class="rounded-2xl border border-nexus-500/30 bg-slate-900/60 p-5">
+          <p class="text-[11px] uppercase text-nexus-100/60">Missao rapida</p>
+          <ul class="mt-2 space-y-2 text-xs text-nexus-100/80">
+            <li><a class="hover:text-white" href="{% url 'leaderboard' %}">Ver ranking dos herois</a></li>
+            <li><a class="hover:text-white" href="{% url 'my_profile' %}">Evoluir meu avatar</a></li>
+            <li><a class="hover:text-white" href="{% url 'skill_catalog' %}">Explorar arvore de skills</a></li>
+          </ul>
+        </div>
+      </div>
+
+      {% if is_leader %}
+        <div class="mt-6 flex flex-col gap-4 rounded-3xl border border-nexus-500/30 bg-gradient-to-r from-nexus-500/20 to-nexus-700/20 px-6 py-5 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Modo lider</p>
+            <p class="mt-1 text-sm font-semibold text-white">Sincronize sua guilda, distribua medalhas e acompanhe gaps em tempo real.</p>
+          </div>
+          <a href="{% url 'team_dashboard' %}" class="rounded-full bg-nexus-500 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-nexus-500/40 transition hover:bg-nexus-400">
+            Abrir painel do lider
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+    <aside class="flex flex-col gap-4">
+      <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+        <h2 class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Hall da fama</h2>
+        <ol class="mt-4 space-y-3 text-sm">
+          {% for entry in global_top %}
+            <li class="flex items-center justify-between rounded-2xl border border-nexus-500/20 bg-slate-900/70 px-4 py-3">
+              <div>
+                <p class="text-sm font-semibold text-white">{{ entry.user.get_full_name|default:entry.user.username }}</p>
+                <p class="text-[11px] text-nexus-100/60">{% if entry.dc %}{{ entry.dc.code }}{% else %}Sem CD{% endif %}  - {{ entry.total_skills }} skills</p>
+              </div>
+              <span class="text-lg font-bold text-nexus-200">{{ entry.score }}</span>
+            </li>
+          {% empty %}
+            <li class="rounded-2xl border border-dashed border-nexus-500/20 bg-slate-900/50 px-4 py-5 text-center text-xs text-nexus-100/50">Ainda sem jogadores ranqueados.</li>
+          {% endfor %}
+        </ol>
+      </div>
+
+      <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+        <h2 class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Medalhas recentes</h2>
+        <ul class="mt-3 space-y-3 text-xs text-nexus-100/80">
+          {% for award in recent_badges %}
+            <li class="rounded-2xl border border-nexus-500/20 bg-slate-900/70 px-4 py-3">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-white">{{ award.badge.name }}</span>
+                <span class="text-[10px] uppercase tracking-[0.2em] text-nexus-100/60">{{ award.awarded_at|date:"d/m" }}</span>
+              </div>
+              <p class="mt-1 text-[11px] text-nexus-100/60">
+                {{ award.profile.user.get_full_name|default:award.profile.user.username }}  - {{ award.badge.points }} pts
+              </p>
+            </li>
+          {% empty %}
+            <li class="rounded-2xl border border-dashed border-nexus-500/20 bg-slate-900/50 px-4 py-5 text-center text-xs text-nexus-100/50">Distribua as primeiras conquistas.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </aside>
+  </section>
+
+  <section class="mt-8 grid gap-6 xl:grid-cols-3">
+    <div class="xl:col-span-2 rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-semibold text-white">Campeonato de centros</h2>
+          <p class="text-[11px] uppercase tracking-[0.3em] text-nexus-100/60">media de pontos por CD</p>
+        </div>
+      </div>
+      <div class="mt-6 h-80">
+        <canvas id="dcChart" class="h-full w-full"></canvas>
+      </div>
+    </div>
+    <div class="space-y-4">
+      <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+        <h2 class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Setores em destaque</h2>
+        <ul class="mt-3 space-y-2 text-xs text-nexus-100/80">
+          {% for sector in sector_spotlight %}
+            <li class="flex items-center justify-between rounded-2xl border border-nexus-500/20 bg-slate-900/70 px-4 py-2">
+              <span>{{ sector.name }}  - {{ sector.distribution_center__code }}</span>
+              <span class="font-semibold text-nexus-200">{{ sector.total }}</span>
+            </li>
+          {% empty %}
+            <li class="rounded-2xl border border-dashed border-nexus-500/20 bg-slate-900/50 px-4 py-4 text-center text-nexus-100/50">Cadastre setores para acompanhar distribuicao de talento.</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+        <h2 class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Ranking de medalhas</h2>
+        <ul class="mt-3 space-y-2 text-xs text-nexus-100/80">
+          {% for badge, total in badge_summary %}
+            <li class="flex items-center justify-between rounded-2xl border border-nexus-500/20 bg-slate-900/70 px-4 py-2">
+              <span>{{ badge.name }}</span>
+              <span class="font-semibold text-nexus-200">{{ total }}</span>
+            </li>
+          {% empty %}
+            <li class="rounded-2xl border border-dashed border-nexus-500/20 bg-slate-900/50 px-4 py-4 text-center text-nexus-100/50">Nenhuma medalha distribuida ainda.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="mt-8 rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+    <h2 class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Raizes da arvore de skills</h2>
+    <div class="mt-4 grid gap-4 md:grid-cols-3 lg:grid-cols-4">
+      {% for branch in skill_tree_preview %}
+        <div class="rounded-2xl border border-nexus-500/20 bg-slate-900/70 p-4">
+          <p class="text-sm font-semibold text-white">{{ branch.name }}</p>
+          <p class="mt-1 text-[11px] text-nexus-100/60">
+            {% if branch.skills %}
+              {{ branch.skills|length }} skills principais
+            {% else %}
+              {{ branch.children|length }} subcamadas conectadas
+            {% endif %}
+          </p>
+        </div>
+      {% empty %}
+        <p class="text-sm text-nexus-100/60">Popule a arvore com novas habilidades para visualizar os pilares de conhecimento.</p>
+      {% endfor %}
+    </div>
+    <a href="{% url 'skill_catalog' %}" class="mt-4 inline-flex items-center text-xs font-semibold uppercase tracking-[0.3em] text-nexus-200 hover:text-white">
+      Explorar catalogo completo ->
+    </a>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  {{ dc_competition|json_script:"dc-data" }}
+  <script>
+    const dcElement = document.getElementById("dc-data");
+    if (dcElement) {
+      const parsed = JSON.parse(dcElement.textContent);
+      const labels = Object.keys(parsed);
+      const values = Object.values(parsed);
+
+      const ctx = document.getElementById('dcChart');
+      if (ctx) {
+        new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Pontuacao media',
+              data: values,
+              backgroundColor: ['#5c63ff', '#8893ff', '#2c2fad', '#1a1c63', '#00bcd4'],
+              borderRadius: 12,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#1a1c63',
+                titleColor: '#fff',
+                bodyColor: '#dfe3ff',
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { color: '#dfe3ff' },
+                grid: { color: 'rgba(223,227,255,0.08)' }
+              },
+              x: {
+                ticks: { color: '#dfe3ff' },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      }
+    }
+  </script>
+{% endblock %}
+
+
+
+

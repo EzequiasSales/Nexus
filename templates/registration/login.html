@@ -1,0 +1,32 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar — Skills & Ranking</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-600 via-indigo-500 to-violet-500 flex items-center justify-center p-6">
+  <div class="bg-white/90 backdrop-blur rounded-3xl shadow-xl max-w-md w-full p-8">
+    <h1 class="text-2xl font-bold text-indigo-700">Bem-vindo! 🥳</h1>
+    <p class="text-slate-500 mb-6">Entre para conquistar badges e subir no ranking 🚀</p>
+    {% if form.errors %}
+      <div class="bg-rose-50 border border-rose-200 text-rose-700 rounded-xl p-3 mb-4">Usuário ou senha inválidos.</div>
+    {% endif %}
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-sm text-slate-600 mb-1">Usuário</label>
+        <input name="username" class="w-full rounded-xl border-slate-300 focus:ring-indigo-500 focus:border-indigo-500" />
+      </div>
+      <div>
+        <label class="block text-sm text-slate-600 mb-1">Senha</label>
+        <input type="password" name="password" class="w-full rounded-xl border-slate-300 focus:ring-indigo-500 focus:border-indigo-500" />
+      </div>
+      <button class="w-full bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl py-2 font-semibold">Entrar</button>
+    </form>
+    <p class="text-xs text-slate-400 mt-4">Dica do dia: 5 = referência, 1 = iniciante 😉</p>
+  </div>
+</body>
+</html>

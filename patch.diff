@@ -1,0 +1,13 @@
+*** Begin Patch
+*** Update File: templates/home.html
+@@
+-              <p class="text-xs text-slate-400">
+-                {{ destaque.dc.code|default:"Sem CD" }}  {{ destaque.score }} pts
+-              </p>
++              <p class="text-xs text-slate-400">
++                {% if destaque.dc %}{{ destaque.dc.code }}{% else %}Sem CD{% endif %} - {{ destaque.score }} pts
++              </p>
+@@
+-                <p class="text-xs text-slate-400">{{ entry.dc.code|default:"Sem CD" }}  {{ entry.total_skills }} skills</p>
++                <p class="text-xs text-slate-400">{% if entry.dc %}{{ entry.dc.code }}{% else %}Sem CD{% endif %} - {{ entry.total_skills }} skills</p>
+*** End Patch

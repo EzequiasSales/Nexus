@@ -1,0 +1,36 @@
+<li class="space-y-2">
+  <details open class="group rounded-2xl border border-nexus-500/30 bg-slate-900/70">
+    <summary class="flex cursor-pointer items-center justify-between gap-4 px-5 py-3">
+      <span class="text-sm font-semibold text-white">{{ node.name }}</span>
+      <span class="text-xs text-nexus-100/60">
+        {% if node.skills %}
+          {{ node.skills|length }} skills diretas
+        {% endif %}
+        {% if node.children %}
+          - {{ node.children|length }} sub-areas
+        {% endif %}
+      </span>
+    </summary>
+    <div class="space-y-4 px-5 pb-4">
+      {% if node.skills %}
+        <ul class="grid gap-2 sm:grid-cols-2">
+          {% for skill in node.skills %}
+            <li class="rounded-xl border border-nexus-500/20 bg-slate-900/80 px-3 py-2 text-sm text-nexus-100/80">
+              <p class="font-semibold text-white">{{ skill.name }}</p>
+              <p class="text-xs text-nexus-100/60">{{ skill.description|default:"Sem descricao cadastral." }}</p>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      {% if node.children %}
+        <ul class="space-y-2 border-l border-nexus-500/20 pl-4">
+          {% for child in node.children %}
+            {% include "partials/skill_tree_node.html" with node=child %}
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </details>
+</li>
+
+
