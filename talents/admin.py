@@ -5,14 +5,21 @@ from .models import (
     DisciplinaryAction,
     DistributionCenter,
     Feedback,
+    LeadershipAssignment,
     Profile,
+    ProgressEvent,
     RecommendedTraining,
     Sector,
     Skill,
+    TalentOpening,
     Training,
     UserBadge,
     UserSkillLevel,
 )
+
+admin.site.site_header = "Nexus • Painel Corporativo"
+admin.site.site_title = "Nexus Gestão de Talentos"
+admin.site.index_title = "Governança de skills e recrutamento"
 
 
 class SectorInline(admin.TabularInline):
@@ -170,3 +177,42 @@ class UserBadgeAdmin(admin.ModelAdmin):
     list_display = ("profile", "badge", "awarded_at")
     search_fields = ("profile__user__username", "badge__name")
     autocomplete_fields = ("profile", "badge")
+
+
+@admin.register(LeadershipAssignment)
+class LeadershipAssignmentAdmin(admin.ModelAdmin):
+    list_display = ("leader", "member", "active", "created_at")
+    list_filter = ("active",)
+    search_fields = (
+        "leader__username",
+        "leader__first_name",
+        "leader__last_name",
+        "member__username",
+        "member__first_name",
+        "member__last_name",
+    )
+    autocomplete_fields = ("leader", "member", "created_by")
+
+
+@admin.register(ProgressEvent)
+class ProgressEventAdmin(admin.ModelAdmin):
+    list_display = ("profile", "amount", "event_type", "resulting_points", "created_at", "created_by")
+    list_filter = ("event_type", "created_at")
+    search_fields = ("profile__user__username", "reason")
+    autocomplete_fields = ("profile", "created_by")
+
+
+@admin.register(TalentOpening)
+class TalentOpeningAdmin(admin.ModelAdmin):
+    list_display = (
+        "title",
+        "skill",
+        "desired_level",
+        "priority",
+        "status",
+        "distribution_center",
+        "deadline",
+    )
+    list_filter = ("priority", "status", "distribution_center", "skill__category")
+    search_fields = ("title", "description", "notes")
+    autocomplete_fields = ("distribution_center", "sector", "skill", "created_by")

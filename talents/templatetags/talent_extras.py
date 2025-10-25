@@ -20,3 +20,19 @@ def is_leader(user) -> bool:
     except Profile.DoesNotExist:
         return False
     return bool(getattr(profile, "is_leader", False))
+
+
+@register.filter
+def get_item(mapping, key):
+    """Permite acessar dicionarios no template com seguranca."""
+    if isinstance(mapping, dict):
+        return mapping.get(key, [])
+    return []
+
+
+@register.filter
+def tooltip_text(description: str | None) -> str:
+    """Normaliza texto de tooltip, removendo line breaks e fallback amigavel."""
+    if description:
+        return " ".join(str(description).split())
+    return "Defina passos e criterios no admin para desbloqueio."

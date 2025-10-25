@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load talent_extras %}
 {% block title %}Nexus - Painel do Lider{% endblock %}
 
 {% block content %}
@@ -6,7 +7,7 @@
     <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-8 shadow-2xl">
       <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <p class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Modo comando</p>
+          <p class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Comando do time direto</p>
           <h1 class="mt-2 text-3xl font-bold text-white">
             Nexus do centro
             {% if profile and profile.dc %}
@@ -16,10 +17,10 @@
             {% endif %}
           </h1>
           <p class="mt-2 text-sm text-nexus-100/70">
-            Visualize o nivel do time, distribua medalhas e crie setores estrategicos para manter o fluxo de evolucao.
+            Visualize o nivel do time direto, delegue liderancas e distribua medalhas para evoluir a galera.
           </p>
         </div>
-        <div class="grid gap-3 text-sm text-nexus-100/80 md:grid-cols-3">
+        <div class="grid gap-3 text-sm text-nexus-100/80 md:grid-cols-4">
           <div class="rounded-2xl border border-nexus-500/30 bg-slate-900/70 px-4 py-3 text-center">
             <p class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Colaboradores</p>
             <p class="mt-1 text-2xl font-bold text-white">{{ team_size }}</p>
@@ -29,26 +30,17 @@
             <p class="mt-1 text-2xl font-bold text-white">{{ average_score }}</p>
           </div>
           <div class="rounded-2xl border border-nexus-500/30 bg-slate-900/70 px-4 py-3 text-center">
+            <p class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">XP acumulado</p>
+            <p class="mt-1 text-2xl font-bold text-white">{{ team_xp_total }}</p>
+          </div>
+          <div class="rounded-2xl border border-nexus-500/30 bg-slate-900/70 px-4 py-3 text-center">
             <p class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Treinamentos pendentes</p>
             <p class="mt-1 text-2xl font-bold text-white">{{ pending_trainings }}</p>
           </div>
         </div>
       </div>
 
-      <div class="mt-6 grid gap-4 md:grid-cols-2">
-        <form method="post" class="rounded-2xl border border-nexus-500/30 bg-slate-900/70 p-5 shadow-inner shadow-nexus-900/40">
-          {% csrf_token %}
-          <input type="hidden" name="update_progress" value="1">
-          <h2 class="text-xs uppercase tracking-[0.3em] text-nexus-100/60">Boost do lider</h2>
-          {{ progress_form.progress_points }}
-          <div class="mt-2 flex items-center gap-2 text-xs text-nexus-100/70">
-            {{ progress_form.can_manage_all_dcs }} <span>Permitir avaliacoes cross-filial</span>
-          </div>
-          <button type="submit" class="mt-4 w-full rounded-full bg-nexus-500 px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-white hover:bg-nexus-400">
-            Atualizar status
-          </button>
-        </form>
-
+      <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <form method="post" class="rounded-2xl border border-nexus-500/30 bg-slate-900/70 p-5 shadow-inner shadow-nexus-900/40">
           {% csrf_token %}
           <input type="hidden" name="create_sector" value="1">
@@ -60,6 +52,113 @@
           </div>
           <button type="submit" class="mt-4 w-full rounded-full border border-nexus-500/40 px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-nexus-100 hover:border-nexus-400">
             Registrar setor
+          </button>
+        </form>
+
+        {% if can_delegate and delegation_form %}
+          <form method="post" class="rounded-2xl border border-nexus-500/30 bg-slate-900/70 p-5 shadow-inner shadow-nexus-900/40">
+            {% csrf_token %}
+            <input type="hidden" name="delegate_member" value="1">
+            <h2 class="text-xs uppercase tracking-[0.3em] text-nexus-100/60">Delegar colaborador</h2>
+            {% if delegation_form.non_field_errors %}
+              <p class="mt-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+                {{ delegation_form.non_field_errors|join:", " }}
+              </p>
+            {% endif %}
+            <div class="mt-3 space-y-3 text-sm text-nexus-100/80">
+              <div class="space-y-1">
+                <label for="{{ delegation_form.member.id_for_label }}" class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Colaborador</label>
+                {{ delegation_form.member }}
+                {% if delegation_form.member.errors %}
+                  <p class="text-xs text-rose-300">{{ delegation_form.member.errors|join:", " }}</p>
+                {% endif %}
+              </div>
+              <div class="space-y-1">
+                <label for="{{ delegation_form.leader.id_for_label }}" class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Novo lider</label>
+                {{ delegation_form.leader }}
+                {% if delegation_form.leader.errors %}
+                  <p class="text-xs text-rose-300">{{ delegation_form.leader.errors|join:", " }}</p>
+                {% endif %}
+              </div>
+              <div class="space-y-1">
+                <label for="{{ delegation_form.notes.id_for_label }}" class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Observacoes</label>
+                {{ delegation_form.notes }}
+                {% if delegation_form.notes.errors %}
+                  <p class="text-xs text-rose-300">{{ delegation_form.notes.errors|join:", " }}</p>
+                {% endif %}
+              </div>
+            </div>
+            <button type="submit" class="mt-4 w-full rounded-full border border-nexus-500/40 px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-nexus-100 hover:border-nexus-400">
+              Delegar agora
+            </button>
+          </form>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" class="rounded-2xl border border-nexus-500/30 bg-slate-900/70 p-5 shadow-inner shadow-nexus-900/40">
+          {% csrf_token %}
+          <input type="hidden" name="create_skill" value="1">
+          <h2 class="text-xs uppercase tracking-[0.3em] text-nexus-100/60">Cadastrar nova skill</h2>
+          {% if skill_form.non_field_errors %}
+            <p class="mt-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+              {{ skill_form.non_field_errors|join:", " }}
+            </p>
+          {% endif %}
+          <div class="mt-3 space-y-3 text-sm text-nexus-100/80">
+            <div class="space-y-1">
+              <label for="{{ skill_form.category.id_for_label }}" class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Categoria</label>
+              {{ skill_form.category }}
+              {% if skill_form.category.errors %}
+                <p class="text-xs text-rose-300">{{ skill_form.category.errors|join:", " }}</p>
+              {% endif %}
+            </div>
+            <div class="space-y-1">
+              <label for="{{ skill_form.name.id_for_label }}" class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Nome</label>
+              {{ skill_form.name }}
+              {% if skill_form.name.errors %}
+                <p class="text-xs text-rose-300">{{ skill_form.name.errors|join:", " }}</p>
+              {% endif %}
+            </div>
+            <div class="space-y-1">
+              <label for="{{ skill_form.description.id_for_label }}" class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Descricao</label>
+              {{ skill_form.description }}
+              {% if skill_form.description.errors %}
+                <p class="text-xs text-rose-300">{{ skill_form.description.errors|join:", " }}</p>
+              {% endif %}
+            </div>
+            <div class="space-y-1">
+              <label for="{{ skill_form.image.id_for_label }}" class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Imagem</label>
+              {{ skill_form.image }}
+              {% if skill_form.image.errors %}
+                <p class="text-xs text-rose-300">{{ skill_form.image.errors|join:", " }}</p>
+              {% endif %}
+            </div>
+          </div>
+          <button type="submit" class="mt-4 w-full rounded-full border border-nexus-500/40 px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-nexus-100 hover:border-nexus-400">
+            Adicionar skill
+          </button>
+        </form>
+
+        <form method="post" class="rounded-2xl border border-nexus-500/30 bg-slate-900/70 p-5 shadow-inner shadow-nexus-900/40">
+          {% csrf_token %}
+          <input type="hidden" name="create_opening" value="1">
+          <h2 class="text-xs uppercase tracking-[0.3em] text-nexus-100/60">Nova oportunidade</h2>
+          <p class="mt-1 text-[11px] text-nexus-100/60">Mapeie uma vaga interna e encontre referencias rapidamente.</p>
+          <div class="mt-3 space-y-3 text-sm text-nexus-100/80">
+            {{ opening_form.title }}
+            {{ opening_form.distribution_center }}
+            {{ opening_form.sector }}
+            <div class="grid gap-3 md:grid-cols-2">
+              {{ opening_form.skill }}
+              {{ opening_form.desired_level }}
+            </div>
+            <div class="grid gap-3 md:grid-cols-2">
+              {{ opening_form.priority }}
+              {{ opening_form.deadline }}
+            </div>
+            {{ opening_form.notes }}
+          </div>
+          <button type="submit" class="mt-4 w-full rounded-full border border-nexus-500/40 px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-nexus-100 hover:border-nexus-400">
+            Salvar oportunidade
           </button>
         </form>
       </div>
@@ -76,6 +175,9 @@
                 <p class="text-[11px] text-nexus-100/60">
                   {{ item.profile.role|default:"Explorer" }} -  {{ item.profile.department|default:"Departamento nao informado" }}
                 </p>
+                {% if item.assignment %}
+                  <p class="text-[11px] text-nexus-100/50">No time desde {{ item.assignment.created_at|date:"d/m/Y" }}</p>
+                {% endif %}
               </div>
               <div class="flex flex-wrap items-center gap-4 text-sm text-nexus-100/70">
                 <div class="text-center">
@@ -86,8 +188,12 @@
                   <p class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Skills</p>
                   <p class="text-2xl font-bold text-nexus-200">{{ item.total_skills }}</p>
                 </div>
+                <div class="text-center">
+                  <p class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">XP</p>
+                  <p class="text-2xl font-bold text-nexus-200">{{ item.profile.progress_points }}</p>
+                </div>
                 <a href="{% url 'evaluate_collaborator' item.user.id %}" class="rounded-full bg-nexus-500 px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-white hover:bg-nexus-400">
-                  Avaliar
+                  Gerenciar
                 </a>
               </div>
             </div>
@@ -145,11 +251,60 @@
             Nenhum colaborador cadastrado neste centro. Atualize os perfis e distribua as primeiras avaliacoes.
           </div>
         {% endfor %}
+
+        <section class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+          <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2 class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Pipeline de talentos</h2>
+              <p class="text-sm text-nexus-100/70">Monitoramento das oportunidades abertas e quem esta pronto para assumir.</p>
+            </div>
+          </div>
+          <div class="mt-4 space-y-4">
+            {% for opening in talent_openings %}
+              <article class="rounded-2xl border border-nexus-500/20 bg-slate-900/70 p-4">
+                <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                  <div>
+                    <p class="text-sm font-semibold text-white">{{ opening.title }}</p>
+                    <p class="text-[11px] text-nexus-100/60">
+                      {{ opening.skill.name }} • Nivel alvo N{{ opening.desired_level }} • {{ opening.get_priority_display }} prioridade
+                    </p>
+                  </div>
+                  <div class="text-right text-xs text-nexus-100/60">
+                    <p>{{ opening.get_status_display }}</p>
+                    {% if opening.deadline %}
+                      <p>Deadline {{ opening.deadline|date:"d/m" }}</p>
+                    {% endif %}
+                  </div>
+                </div>
+                {% if opening.notes %}
+                  <p class="mt-2 text-xs text-nexus-100/70">{{ opening.notes }}</p>
+                {% endif %}
+                <div class="mt-3 rounded-2xl border border-dashed border-nexus-500/20 p-3">
+                  <p class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Sugestoes imediatas</p>
+                  <ul class="mt-2 space-y-2 text-sm text-nexus-100/80">
+                    {% for suggestion in opening_suggestions|get_item:opening.id %}
+                      <li class="flex items-center justify-between rounded-xl border border-nexus-500/10 bg-slate-900/60 px-3 py-2">
+                        <span>{{ suggestion.user.get_full_name|default:suggestion.user.username }}</span>
+                        <span class="text-xs text-nexus-200">N{{ suggestion.level }} • score {{ suggestion.score }}</span>
+                      </li>
+                    {% empty %}
+                      <li class="rounded-xl border border-dashed border-nexus-500/10 bg-slate-900/50 px-3 py-3 text-xs text-nexus-100/60">
+                        Nenhum candidato no seu time com essa skill. Reforce treinamentos ou abra cross-filial.
+                      </li>
+                    {% endfor %}
+                  </ul>
+                </div>
+              </article>
+            {% empty %}
+              <p class="text-sm text-nexus-100/60">Cadastre oportunidades para identificar talentos preparados.</p>
+            {% endfor %}
+          </div>
+        </section>
       </div>
 
       <aside class="space-y-4">
         <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
-          <h3 class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Top 5 filial</h3>
+          <h3 class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Top 5 do time</h3>
           <ol class="mt-3 space-y-3 text-sm text-nexus-100/80">
             {% for entry in dc_top5 %}
               <li class="flex items-center justify-between rounded-2xl border border-nexus-500/20 bg-slate-900/70 px-4 py-3">
@@ -158,7 +313,7 @@
               </li>
             {% empty %}
               <li class="rounded-2xl border border-dashed border-nexus-500/20 bg-slate-900/50 px-4 py-4 text-xs text-nexus-100/50">
-                Avalie o time para montar o ranking da filial.
+                Avalie o time para montar o ranking direto.
               </li>
             {% endfor %}
           </ol>
@@ -191,6 +346,34 @@
             {% empty %}
               <li class="rounded-2xl border border-dashed border-nexus-500/20 bg-slate-900/50 px-4 py-4 text-xs text-nexus-100/50">
                 Ainda nao existem medalhas nesta filial.
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+          <h3 class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Ultimas skills</h3>
+          <ul class="mt-3 space-y-3 text-xs text-nexus-100/80">
+            {% for skill in recent_skills %}
+              <li class="flex gap-3 rounded-2xl border border-nexus-500/20 bg-slate-900/70 px-4 py-3">
+                {% if skill.image %}
+                  <img src="{{ skill.image.url }}" alt="Imagem da skill {{ skill.name }}" class="h-12 w-12 flex-none rounded-xl border border-nexus-500/30 object-cover" loading="lazy">
+                {% else %}
+                  <div class="flex h-12 w-12 flex-none items-center justify-center rounded-xl border border-dashed border-nexus-500/30 text-[10px] uppercase tracking-[0.2em] text-nexus-100/40">
+                    Nexus
+                  </div>
+                {% endif %}
+                <div class="min-w-0 space-y-1">
+                  <p class="text-[11px] uppercase tracking-[0.25em] text-nexus-100/60">{{ skill.category }}</p>
+                  <p class="text-sm font-semibold text-white leading-tight">{{ skill.name }}</p>
+                  {% if skill.description %}
+                    <p class="text-[11px] text-nexus-100/60">{{ skill.description|truncatechars:80 }}</p>
+                  {% endif %}
+                </div>
+              </li>
+            {% empty %}
+              <li class="rounded-2xl border border-dashed border-nexus-500/20 bg-slate-900/50 px-4 py-4 text-xs text-nexus-100/50">
+                Crie suas competencias para montar a arvore de evolucao.
               </li>
             {% endfor %}
           </ul>

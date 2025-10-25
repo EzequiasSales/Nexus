@@ -1,0 +1,46 @@
+{% load talent_extras %}
+<div class="space-y-3">
+  <div class="skill-node">
+    <div class="flex items-center gap-2">
+      <span class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-nexus-500/30 bg-slate-900/80 text-xs font-semibold uppercase tracking-[0.3em] text-nexus-100/80">
+        {{ node.name|slice:":3" }}
+      </span>
+      <div>
+        <p class="text-sm font-semibold text-white">{{ node.name }}</p>
+        {% if node.skills %}
+          <p class="text-[11px] text-nexus-100/60">{{ node.skills|length }} skills diretas</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% if node.skills %}
+    <div class="grid gap-2 sm:grid-cols-2">
+      {% for skill in node.skills %}
+        <div class="skill-hex-card {% if not skill.unlocked %}skill-locked{% else %}skill-unlocked{% endif %}" data-tooltip="{{ skill.description|tooltip_text }}">
+          <div class="skill-hex-icon">
+            {% if skill.image %}
+              <img src="{{ skill.image.url }}" alt="" class="h-6 w-6 object-cover {% if not skill.unlocked %}grayscale opacity-50{% endif %}" loading="lazy">
+            {% else %}
+              <img src="{{ default_icon }}" alt="" class="h-6 w-6 object-cover {% if not skill.unlocked %}grayscale opacity-50{% endif %}" loading="lazy">
+            {% endif %}
+          </div>
+          <div>
+            <p class="text-sm font-semibold {% if skill.unlocked %}text-white{% else %}text-nexus-100/40{% endif %}">
+              {{ skill.name }}
+            </p>
+            <p class="text-[11px] {% if skill.unlocked %}text-nexus-100/60{% else %}text-nexus-100/30{% endif %}">
+              {{ skill.description|default:"Skill ainda sem descricao." }}
+            </p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% if node.children %}
+    <div class="space-y-3 border-l border-dashed border-nexus-500/20 pl-4">
+      {% for child in node.children %}
+        {% include "partials/skill_hex_branch.html" with node=child default_icon=default_icon %}
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>

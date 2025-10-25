@@ -8,3 +8,4 @@ class TalentsConfig(AppConfig):
     def ready(self):
         # Carrega sinais para garantir criacao automatica de perfis
         from . import signals  # noqa: F401
+        from . import patches  # noqa: F401

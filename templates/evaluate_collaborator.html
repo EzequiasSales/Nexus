@@ -11,6 +11,11 @@
           <p class="mt-2 text-sm text-nexus-100/70">
             {{ collaborator.profile.role|default:"Colaborador" }} -  {{ collaborator.profile.department|default:"Departamento nao informado" }}
           </p>
+          {% if direct_assignment %}
+            <p class="text-[11px] text-nexus-100/60">
+              Subordinado direto de {{ direct_assignment.leader.get_full_name|default:direct_assignment.leader.username }} desde {{ direct_assignment.created_at|date:"d/m/Y" }}.
+            </p>
+          {% endif %}
         </div>
         <div class="flex items-center gap-6 text-sm text-nexus-100/70">
           <div class="text-center">
@@ -116,6 +121,39 @@
 
         <form method="post" class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
           {% csrf_token %}
+          <input type="hidden" name="adjust_progress" value="1">
+          <h2 class="text-lg font-semibold text-white">Premiacao ou penalidade</h2>
+          <p class="text-[11px] text-nexus-100/60">Aplique ganhos ou perdas de XP conforme performance.</p>
+          <div class="mt-4 grid gap-3 md:grid-cols-3">
+            <div class="md:col-span-1">
+              <label class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Tipo</label>
+              {{ progress_adjust_form.adjustment_type }}
+              {% if progress_adjust_form.adjustment_type.errors %}
+                <p class="mt-1 text-xs text-rose-300">{{ progress_adjust_form.adjustment_type.errors|join:", " }}</p>
+              {% endif %}
+            </div>
+            <div>
+              <label class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Valor (XP)</label>
+              {{ progress_adjust_form.amount }}
+              {% if progress_adjust_form.amount.errors %}
+                <p class="mt-1 text-xs text-rose-300">{{ progress_adjust_form.amount.errors|join:", " }}</p>
+              {% endif %}
+            </div>
+            <div class="md:col-span-3">
+              <label class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Justificativa</label>
+              {{ progress_adjust_form.reason }}
+              {% if progress_adjust_form.reason.errors %}
+                <p class="mt-1 text-xs text-rose-300">{{ progress_adjust_form.reason.errors|join:", " }}</p>
+              {% endif %}
+            </div>
+          </div>
+          <button type="submit" class="mt-4 w-full rounded-full bg-nexus-500 px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-white hover:bg-nexus-400">
+            Registrar ajuste
+          </button>
+        </form>
+
+        <form method="post" class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+          {% csrf_token %}
           <input type="hidden" name="award_badge" value="1">
           <h2 class="text-lg font-semibold text-white">Conceder medalha</h2>
           <p class="text-[11px] text-nexus-100/60">Reconhecer esforcos libera motivacao instantanea.</p>
@@ -157,6 +195,61 @@
             {% empty %}
               <li class="rounded-2xl border border-dashed border-nexus-500/20 bg-slate-900/50 px-4 py-4 text-xs text-nexus-100/50">
                 Nenhum ponto critico identificado. Continue acompanhando os ciclos.
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+          <h3 class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Historico de XP</h3>
+          <ul class="mt-3 space-y-3 text-xs text-nexus-100/80">
+            {% for event in progress_events %}
+              <li class="rounded-2xl border border-nexus-500/20 bg-slate-900/70 px-4 py-3">
+                <div class="flex items-center justify-between gap-3">
+                  <span class="text-sm font-semibold text-white">
+                    {{ event.get_event_type_display|default:"Ajuste" }}
+                  </span>
+                  <span class="text-sm font-semibold {% if event.amount >= 0 %}text-emerald-300{% else %}text-rose-300{% endif %}">
+                    {{ event.amount|floatformat:0 }} XP
+                  </span>
+                </div>
+                {% if event.reason %}
+                  <p class="mt-1 text-[11px] text-nexus-100/60 leading-relaxed">{{ event.reason }}</p>
+                {% endif %}
+                <p class="mt-2 text-[10px] uppercase tracking-[0.2em] text-nexus-100/50">
+                  {{ event.created_at|date:"d/m/Y H:i" }} • {{ event.created_by.get_full_name|default:event.created_by.username|default:"Sistema" }}
+                </p>
+                <p class="text-[10px] uppercase tracking-[0.2em] text-nexus-100/40">
+                  Total apos ajuste: {{ event.resulting_points }} XP
+                </p>
+              </li>
+            {% empty %}
+              <li class="rounded-2xl border border-dashed border-nexus-500/20 bg-slate-900/50 px-4 py-4 text-xs text-nexus-100/50">
+                Nenhum evento registrado ainda. Use o ajuste de XP para gerar historico.
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+          <h3 class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Oportunidades alinhadas</h3>
+          <ul class="mt-3 space-y-3 text-sm text-nexus-100/80">
+            {% for opening in matching_openings %}
+              <li class="rounded-2xl border border-nexus-500/20 bg-slate-900/70 px-4 py-3">
+                <p class="text-base font-semibold text-white">{{ opening.title }}</p>
+                <p class="text-[11px] text-nexus-100/60">
+                  {{ opening.skill.name }} • Nivel alvo N{{ opening.desired_level }} • Prioridade {{ opening.get_priority_display }}
+                </p>
+                {% if opening.distribution_center %}
+                  <p class="text-[10px] uppercase tracking-[0.2em] text-nexus-100/50">{{ opening.distribution_center.code }} {% if opening.sector %}- {{ opening.sector.name }}{% endif %}</p>
+                {% endif %}
+                {% if opening.notes %}
+                  <p class="mt-1 text-xs text-nexus-100/70">{{ opening.notes|truncatechars:120 }}</p>
+                {% endif %}
+              </li>
+            {% empty %}
+              <li class="rounded-2xl border border-dashed border-nexus-500/20 bg-slate-900/50 px-4 py-4 text-xs text-nexus-100/50">
+                Nenhuma vaga combinando com as skills atuais. Cadastre necessidades no painel do lider.
               </li>
             {% endfor %}
           </ul>

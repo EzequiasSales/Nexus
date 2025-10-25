@@ -72,7 +72,9 @@
               <a href="{% url 'team_dashboard' %}" class="rounded-full bg-nexus-500/30 px-4 py-1 text-white shadow-sm shadow-nexus-500/40 hover:bg-nexus-500/50">Painel do lider</a>
             {% endif %}
           {% endif %}
-          <a href="/admin/" class="transition hover:text-white">Admin</a>
+          {% if user.is_authenticated and user.is_superuser %}
+            <a href="/admin/" class="transition hover:text-white">Admin</a>
+          {% endif %}
         </div>
         <div class="flex items-center gap-3 text-sm">
           {% if user.is_authenticated %}

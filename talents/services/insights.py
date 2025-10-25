@@ -1,4 +1,4 @@
-﻿from typing import Dict, List, Tuple
+from typing import Dict, List, Tuple
 
 from django.contrib.auth import get_user_model
 from django.db.models import Count
@@ -27,19 +27,26 @@ def _category_parts(value: str) -> List[str]:
     return [value.strip()]
 
 
-def build_skill_tree() -> List[Dict]:
-    """Return a nested representation of skills grouped by category path."""
+def build_skill_tree(user: User | None = None) -> List[Dict]:
+    """Return tree grouped by category path with unlock info."""
+    unlocked = set()
+    if user and user.is_authenticated:
+        unlocked = set(
+            UserSkillLevel.objects.filter(user=user).values_list("skill_id", flat=True)
+        )
+
     root: Dict[str, Dict] = {}
 
     for skill in Skill.objects.order_by("category", "name"):
         path = _category_parts(skill.category)
         node = root
-        for segment in path:
+        for idx, segment in enumerate(path):
             bucket = node.setdefault(
                 segment,
                 {
                     "_skills": [],
                     "_children": {},
+                    "_path": path[: idx + 1],
                 },
             )
             node = bucket["_children"]
@@ -49,7 +56,16 @@ def build_skill_tree() -> List[Dict]:
                 "_skills": [],
             },
         )
-        leaf["_skills"].append(skill)
+        leaf["_skills"].append(
+            {
+                "id": skill.id,
+                "name": skill.name,
+                "description": skill.description,
+                "image": skill.image,
+                "category": skill.category,
+                "unlocked": skill.id in unlocked,
+            }
+        )
 
     def _format(node: Dict[str, Dict]) -> List[Dict]:
         formatted: List[Dict] = []
@@ -57,8 +73,15 @@ def build_skill_tree() -> List[Dict]:
             if name == "_leaf":
                 continue
             children = _format(payload["_children"])
-            skills = sorted(payload.get("_leaf", {}).get("_skills", []), key=lambda s: s.name)
-            formatted.append({"name": name, "skills": skills, "children": children})
+            skills = sorted(payload.get("_leaf", {}).get("_skills", []), key=lambda s: s["name"])
+            formatted.append(
+                {
+                    "name": name,
+                    "skills": skills,
+                    "children": children,
+                    "path": payload.get("_path", []),
+                }
+            )
         return formatted
 
     return _format(root)
@@ -175,4 +198,3 @@ def xp_progress(profile: Profile) -> Dict[str, int]:
         "next_milestone": next_milestone,
         "progress_percentage": int((current_progress / span) * 100),
     }
-

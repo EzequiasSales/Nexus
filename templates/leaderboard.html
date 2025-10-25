@@ -1,1 +1,112 @@
-﻿
+{% extends "base.html" %}
+{% block title %}Nexus - Ranking Corporativo{% endblock %}
+
+{% block content %}
+  <section class="space-y-6">
+    <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-8 shadow-2xl">
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Radar de referencia</p>
+          <h1 class="mt-2 text-3xl font-bold text-white">Ranking de talentos Nexus</h1>
+          <p class="mt-2 text-sm text-nexus-100/70">
+            Compare centros, descubra especialistas e acompanhe quem esta pronto para assumir novos desafios.
+          </p>
+        </div>
+        <form method="get" class="flex flex-col gap-2 text-sm text-nexus-100/80">
+          <label for="dc-select" class="text-[10px] uppercase tracking-[0.3em] text-nexus-100/60">Filtrar por centro</label>
+          <select id="dc-select" name="dc" class="rounded-xl border border-nexus-500/30 bg-slate-900/70 px-4 py-2 text-sm text-white focus:border-nexus-400 focus:outline-none">
+            <option value="">Corporativo (todos)</option>
+            {% for dc in dcs %}
+              <option value="{{ dc.id }}" {% if selected_dc and selected_dc.id == dc.id %}selected{% endif %}>
+                {{ dc.code }} - {{ dc.name }}
+              </option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="rounded-full bg-nexus-500 px-4 py-2 text-xs font-semibold uppercase tracking-[0.3em] text-white hover:bg-nexus-400">
+            Atualizar ranking
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-[2fr_1fr]">
+      <div class="space-y-4">
+        <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+          <h2 class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">
+            {% if selected_dc %}Top 5 • {{ selected_dc.code }}{% else %}Selecione um centro para ver o top 5{% endif %}
+          </h2>
+          <ol class="mt-4 space-y-3 text-sm text-nexus-100/80">
+            {% for entry in top5 %}
+              <li class="flex items-center justify-between rounded-2xl border border-nexus-500/20 bg-slate-900/70 px-4 py-3">
+                <div>
+                  <p class="text-base font-semibold text-white">{{ entry.user.get_full_name|default:entry.user.username }}</p>
+                  <p class="text-[11px] text-nexus-100/60">{{ entry.user.profile.role|default:"Sem cargo" }}</p>
+                </div>
+                <span class="text-lg font-bold text-nexus-200">{{ entry.score }}</span>
+              </li>
+            {% empty %}
+              <li class="rounded-2xl border border-dashed border-nexus-500/20 bg-slate-900/50 px-4 py-5 text-center text-xs text-nexus-100/50">
+                Sem dados para este centro ainda. Avalie colaboradores para liberar o ranking.
+              </li>
+            {% endfor %}
+          </ol>
+        </div>
+
+        <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+          <h2 class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Hall corporativo (Top 20)</h2>
+          <ul class="mt-4 divide-y divide-nexus-500/10">
+            {% for entry in global_top %}
+              <li class="flex flex-col gap-1 py-3 text-sm text-nexus-100/80 md:flex-row md:items-center md:justify-between">
+                <div>
+                  <p class="font-semibold text-white">{{ entry.user.get_full_name|default:entry.user.username }}</p>
+                  <p class="text-[11px] text-nexus-100/60">
+                    {% if entry.dc %}{{ entry.dc.code }}{% else %}Sem CD{% endif %} • {{ entry.total_skills }} skills
+                  </p>
+                </div>
+                <span class="text-lg font-bold text-nexus-200">{{ entry.score }}</span>
+              </li>
+            {% empty %}
+              <li class="py-6 text-center text-xs text-nexus-100/60">Nenhum participante ainda.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <aside class="space-y-4">
+        <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+          <h3 class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Pontuacao media por centro</h3>
+          <ul class="mt-4 space-y-2 text-xs text-nexus-100/80">
+            {% for code, score in dc_scores.items %}
+              <li class="flex items-center justify-between rounded-2xl border border-nexus-500/20 bg-slate-900/70 px-4 py-2">
+                <span>{{ code }}</span>
+                <span class="text-sm font-semibold text-nexus-200">{{ score }}</span>
+              </li>
+            {% empty %}
+              <li class="rounded-2xl border border-dashed border-nexus-500/20 bg-slate-900/50 px-4 py-4 text-center text-xs text-nexus-100/50">
+                Sem medições ainda.
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="rounded-3xl border border-nexus-500/30 bg-slate-900/60 p-6 shadow-xl">
+          <h3 class="text-xs uppercase tracking-[0.4em] text-nexus-100/60">Dicas para subir</h3>
+          <ul class="mt-3 space-y-2 text-xs text-nexus-100/80">
+            <li class="rounded-2xl border border-nexus-500/20 bg-slate-900/70 px-4 py-3">
+              <p class="font-semibold text-white">Atualize skills criticamente avaliadas</p>
+              <p class="text-[11px] text-nexus-100/60">Niveis lider >= 4 desbloqueiam XP extra no pipeline.</p>
+            </li>
+            <li class="rounded-2xl border border-nexus-500/20 bg-slate-900/70 px-4 py-3">
+              <p class="font-semibold text-white">Medalhas contam como booster</p>
+              <p class="text-[11px] text-nexus-100/60">Distribua badges para evidenciar especialistas.</p>
+            </li>
+            <li class="rounded-2xl border border-nexus-500/20 bg-slate-900/70 px-4 py-3">
+              <p class="font-semibold text-white">Treinamentos recomendados</p>
+              <p class="text-[11px] text-nexus-100/60">Fechar pendencias ajuda no ranking e no pipeline.</p>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+{% endblock %}
